@@ -1,0 +1,25 @@
+# Simulation, run and tool outputs
+asic/runs/
+asic/tmp/
+asic/sim_build/
+.tmp-asic-runs/
+rtl_quality/run.log
+*.log
+*.vcd
+
+# Vivado
+fpga/zynq_zybo_7010/build/
+fpga/zynq_zybo_7010/.Xil/
+fpga/zynq_zybo_7010/*.cache/
+fpga/zynq_zybo_7010/*.hw/
+fpga/zynq_zybo_7010/*.ip_user_files/
+fpga/zynq_zybo_7010/*.runs/
+fpga/zynq_zybo_7010/*.xpr
+fpga/zynq_zybo_7010/*.jou
+fpga/zynq_zybo_7010/*.str
+fpga/zynq_zybo_7010/*.bit
+fpga/zynq_zybo_7010/*.ltx
+fpga/zynq_zybo_7010/ps_test/build/
+fpga/zynq_zybo_7010/ps_test/auriga_payload.h
+
+__pycache__/
