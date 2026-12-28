@@ -18,9 +18,19 @@ tools used by the flows keep their own licenses and are not part of this reposit
 
 ## Setup
 
-The `auriga/` directory is a pinned source snapshot of the Auriga design
-repository. Record the design commit with every implementation run and update
-the snapshot only after the design's own tests pass.
+The `auriga/` directory is a pinned checkout of the Auriga design repository.
+The pin is recorded in `auriga.commit`; initialize or check it from the repository
+root with:
+
+```sh
+python3 scripts/sync_design.py
+python3 scripts/sync_design.py --check
+```
+
+Record the design commit with every implementation run and update the pin only
+after the design's own tests pass. To pin a different design commit, check it out
+in `auriga/`, then run `python3 scripts/sync_design.py --update` and commit the
+updated `auriga.commit`.
 
 ## Implementation status
 
@@ -40,7 +50,9 @@ check-config`-level checks of the configuration and filelist.
 
 ```text
 auriga-impl-asic/
-├── auriga/            submodule: the Auriga design repository
+├── auriga/            ignored checkout, pinned by auriga.commit
+├── scripts/
+│   └── sync_design.py clones and checks the pinned design commit
 ├── asic/              LibreLane RTL-to-GDS and SKY130A bring-up
 │   ├── rtl/           pad-ring wrapper and the Sky130 RAM array (the only technology RTL)
 │   ├── tb/            ASIC-top smoke testbench
@@ -73,7 +85,7 @@ make -C rtl_quality slang-check
 ```
 
 RTL tests of the design itself (`make -C auriga/hw/system/verilator_tb test`) run in
-the submodule. Verible reports style and parse findings; it does not prove CDC or
+the pinned design checkout. Verible reports style and parse findings; it does not prove CDC or
 RDC behavior. Slang checks the elaborated/synthesized design; it is not simulation
 or physical signoff. Follow [`rtl_quality/README.md`](rtl_quality/README.md) for the
 exact scope and the separate CDC/RDC signoff requirements.

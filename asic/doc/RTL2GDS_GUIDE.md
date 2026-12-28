@@ -74,13 +74,13 @@ Contents
 - The Sky130A PDK at **`/usr/local/share/pdk`** (override with `PDK_ROOT=`). It
   must contain `sky130A/` with the standard-cell, `sky130_fd_io`
   (pad cells) and `sky130_sram_macros` views.
-- The design repository checked out at `auriga-impl/auriga` (submodule).
+- The pinned Auriga design checkout in `auriga/`.
 - For RTL simulation: Verilator and a RISC-V GCC toolchain.
 
 **Setup**
 
 ```sh
-git submodule update --init                 # design repository at ./auriga
+python3 scripts/sync_design.py              # checkout the design commit pinned in auriga.commit
 export PATH="$HOME/.local/bin:$PATH"        # if LibreLane was installed with pipx
 ls /usr/local/share/pdk/sky130A/libs.ref    # PDK present?
 docker image ls ghcr.io/librelane/librelane # tool image present?

@@ -5,7 +5,8 @@ This directory configures the LibreLane `Chip` flow for the
 SkyWater SKY130A process and `sky130_fd_sc_hd` standard-cell library. The
 wrapper is the ASIC top: it holds the Sky130 pad cells around the
 technology-independent [`auriga_chip`](../auriga/hw/auriga/rtl/auriga_chip.sv), which
-lives with the design in the `auriga` submodule (`hw/auriga/`). Nothing under `hw/` mentions a technology;
+lives with the design in the pinned `auriga/` checkout (`hw/auriga/`). Initialize it
+with `python3 scripts/sync_design.py` from the repository root. Nothing under `hw/` mentions a technology;
 the two technology-specific RTL files are in [`rtl/`](rtl/) here. The
 configuration is a physical-design bring-up baseline, not a verified timing
 target or implementation signoff.
@@ -151,7 +152,7 @@ failures. Do not claim a final GDS until the complete flow succeeds.
 
 ## 3. Check the RTL and configuration
 
-From the repository root (with the `auriga` submodule checked out), first verify
+From the repository root (after syncing the pinned `auriga/` checkout), first verify
 all declared RTL sources and both SDC paths:
 
 ```sh
