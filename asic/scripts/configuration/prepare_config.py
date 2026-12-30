@@ -4,10 +4,13 @@
 import argparse
 import json
 import re
+import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 
+REPO_ROOT = Path(__file__).resolve().parents[3]
 MACRO_NAME = "sram_1rw1r_32_256_8_sky130"
 MACRO_LEF = "libs.ref/sky130_sram_macros/lef/sram_1rw1r_32_256_8_sky130.lef"
 LAYER_ALIAS = re.compile(r"\bLAYER\s+m(\d+)\s*;")
@@ -63,6 +66,36 @@ def find_pdk_root(pdk_root: str) -> Path:
     return candidate
 
 
+def record_manifest(output_dir: Path, pdk_root: str, fields: list[str]) -> None:
+    """Append what this invocation used to <run>/manifest.json."""
+
+    def git(path: Path, *args: str) -> str:
+        result = subprocess.run(
+            ["git", "-C", str(path), *args], capture_output=True, text=True, check=False
+        )
+        return result.stdout.strip() if result.returncode == 0 else "unknown"
+
+    def commit(path: Path) -> str:
+        head = git(path, "rev-parse", "HEAD")
+        changes = git(path, "status", "--porcelain", "--untracked-files=no")
+        return f"{head} (modified)" if changes and changes != "unknown" else head
+
+    sources = Path(pdk_root) / "sky130A" / "SOURCES"
+    entry = {
+        "time": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "repo_commit": commit(REPO_ROOT),
+        "design_commit": commit(REPO_ROOT / "auriga"),
+        "pdk_root": pdk_root,
+        "pdk_version": sources.read_text(encoding="utf-8").strip()
+        if sources.is_file() else "unknown",
+    }
+    entry.update(dict(field.split("=", 1) for field in fields))
+
+    path = output_dir / "manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else []
+    path.write_text(json.dumps(manifest + [entry], indent=2) + "\n", encoding="utf-8")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, required=True)
@@ -70,6 +103,10 @@ def main() -> int:
     parser.add_argument(
         "--pdk-root", required=True,
         help="PDK root containing sky130A; the same root is passed to LibreLane",
+    )
+    parser.add_argument(
+        "--record", action="append", default=[], metavar="KEY=VALUE",
+        help="extra field for the run manifest",
     )
     args = parser.parse_args()
 
@@ -111,6 +148,7 @@ def main() -> int:
         config.get("ROUTING_OBSTRUCTIONS") or []
     ) + macro_obstructions(macro, width, height)
     config_path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+    record_manifest(output_dir, args.pdk_root, args.record)
 
     print(
         f"Prepared {config_path} with {replacements} SRAM pin layers mapped "

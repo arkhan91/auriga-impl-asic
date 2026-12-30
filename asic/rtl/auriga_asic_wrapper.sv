@@ -47,6 +47,15 @@ module auriga_asic_wrapper #(
         .pad_oe_ni_o(pad_oe_n)
     );
 
+    // Core multiply/divide style 2 (see mul_div_unit): one registered multiplier and
+    // a serial divider. The SoC default, a single-cycle unit with combinational
+    // dividers, needs about 80 ns in SKY130. auriga_chip has no parameter for it.
+    // LibreLane's Verilator lint cannot parse a hierarchical defparam, so only the
+    // lint step skips it (LINTER_DEFINES in config.json).
+`ifndef AURIGA_LINT_NO_DEFPARAM
+    defparam u_chip.u_soc.CORE_MULDIV_STYLE = 2;
+`endif
+
 `ifdef AURIGA_USE_SKY130_IO
     wire VPWR;
     wire VGND;

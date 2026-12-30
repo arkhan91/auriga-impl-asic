@@ -1,4 +1,5 @@
-create_clock -name clk_pad_io -period 25.000 [get_ports clk_pad_io]
+# 30 MHz core clock. Keep the period equal to CLOCK_PERIOD in config.json.
+create_clock -name clk_pad_io -period 33.300 [get_ports clk_pad_io]
 create_clock -name jtag_gpio_pad -period 100.000 [get_ports {gpio_pad_io[0]}]
 
 set_clock_groups -asynchronous \

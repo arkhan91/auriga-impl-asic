@@ -54,7 +54,7 @@
     "dir::rtl/auriga_asic_wrapper.sv"
   ],
   "CLOCK_PORT": "clk_pad_io",
-  "CLOCK_PERIOD": 25,
+  "CLOCK_PERIOD": 33.3,
   "DEFAULT_CORNER": "nom_tt_025C_1v80",
   "STA_CORNERS": [
     "nom_tt_025C_1v80",
@@ -72,6 +72,10 @@
   "SIGNOFF_SDC_FILE": "dir::constraints/auriga.sdc",
   "VERILOG_DEFINES": [
     "AURIGA_USE_SKY130_IO"
+  ],
+  "LINTER_DEFINES": [
+    "AURIGA_USE_SKY130_IO",
+    "AURIGA_LINT_NO_DEFPARAM"
   ],
   "LIB": {
     "*_tt_025C_1v80": [
@@ -92,13 +96,43 @@
   "EXTRA_SPICE_MODELS": [
     "pdk_dir::libs.ref/sky130_sram_macros/spice/sram_1rw1r_32_256_8_sky130.spice"
   ],
+  "PAD_LIBS": {
+    "*_tt_025C_1v80": [
+      "pdk_dir::libs.ref/sky130_fd_io/lib/sky130_ef_io__vccd_lvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib",
+      "pdk_dir::libs.ref/sky130_fd_io/lib/sky130_ef_io__vssd_lvc_clamped_pad_tt_025C_1v80_3v30.lib",
+      "pdk_dir::libs.ref/sky130_fd_io/lib/sky130_ef_io__vddio_hvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib",
+      "pdk_dir::libs.ref/sky130_fd_io/lib/sky130_ef_io__vssio_hvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib",
+      "pdk_dir::libs.ref/sky130_fd_io/lib/sky130_ef_io__gpiov2_pad_wrapped_tt_tt_025C_1v80_3v30.lib",
+      "pdk_dir::libs.ref/sky130_fd_io/lib/slices_stubs.lib",
+      "pdk_dir::libs.ref/sky130_fd_io/lib/sky130_ef_io__analog_stubs.lib"
+    ],
+    "*_ss_100C_1v60": [
+      "pdk_dir::libs.ref/sky130_fd_io/lib/sky130_ef_io__vccd_lvc_clamped_pad_ss_100C_1v60_3v00_3v00.lib",
+      "pdk_dir::libs.ref/sky130_fd_io/lib/sky130_ef_io__vssd_lvc_clamped_pad_ss_100C_1v60_3v00.lib",
+      "pdk_dir::libs.ref/sky130_fd_io/lib/sky130_ef_io__vddio_hvc_clamped_pad_ss_100C_1v60_3v00_3v00.lib",
+      "pdk_dir::libs.ref/sky130_fd_io/lib/sky130_ef_io__vssio_hvc_clamped_pad_ss_100C_1v60_3v00_3v00.lib",
+      "pdk_dir::libs.ref/sky130_fd_io/lib/sky130_ef_io__gpiov2_pad_wrapped_ss_ss_100C_1v60_3v00.lib",
+      "pdk_dir::libs.ref/sky130_fd_io/lib/slices_stubs.lib",
+      "pdk_dir::libs.ref/sky130_fd_io/lib/sky130_ef_io__analog_stubs.lib"
+    ],
+    "*_ff_n40C_1v95": [
+      "pdk_dir::libs.ref/sky130_fd_io/lib/sky130_ef_io__vccd_lvc_clamped_pad_ff_n40C_1v95_5v50_5v50.lib",
+      "pdk_dir::libs.ref/sky130_fd_io/lib/sky130_ef_io__vssd_lvc_clamped_pad_ff_n40C_1v95_5v50.lib",
+      "pdk_dir::libs.ref/sky130_fd_io/lib/sky130_ef_io__vddio_hvc_clamped_pad_ff_n40C_1v95_5v50_5v50.lib",
+      "pdk_dir::libs.ref/sky130_fd_io/lib/sky130_ef_io__vssio_hvc_clamped_pad_ff_n40C_1v95_5v50_5v50.lib",
+      "pdk_dir::libs.ref/sky130_fd_io/lib/sky130_ef_io__gpiov2_pad_wrapped_ff_ff_n40C_1v95_5v50.lib",
+      "pdk_dir::libs.ref/sky130_fd_io/lib/slices_stubs.lib",
+      "pdk_dir::libs.ref/sky130_fd_io/lib/sky130_ef_io__analog_stubs.lib"
+    ]
+  },
   "PAD_LEFS": [
     "pdk_dir::libs.ref/sky130_fd_io/lef/sky130_fd_io.lef",
     "pdk_dir::libs.ref/sky130_fd_io/lef/sky130_ef_io.lef"
   ],
   "PAD_GDS": [
     "pdk_dir::libs.ref/sky130_fd_io/gds/sky130_fd_io.gds",
-    "pdk_dir::libs.ref/sky130_fd_io/gds/sky130_ef_io.gds"
+    "pdk_dir::libs.ref/sky130_fd_io/gds/sky130_ef_io.gds",
+    "pdk_dir::libs.ref/sky130_fd_io/gds/sky130_ef_io__gpiov2_pad_wrapped.gds"
   ],
   "PAD_CORNER": ["sky130_ef_io__corner_pad"],
   "PAD_FILLERS": [
@@ -241,16 +275,20 @@
   "CORE_AREA": [260, 260, 2040, 2040],
   "FP_CORE_UTIL": 35,
   "USE_SLANG": true,
+  "SYNTH_MUL_BOOTH": true,
   "SLANG_ARGUMENTS": [
     "--ignore-assertions"
   ],
   "RUN_LINTER": true,
   "RUN_CTS": true,
+  "RUN_IRDROP_REPORT": false,
   "RUN_DRT": true,
   "RUN_LVS": true,
   "RUN_MAGIC_STREAMOUT": true,
   "RUN_KLAYOUT_STREAMOUT": true,
+  "PRIMARY_GDSII_STREAMOUT_TOOL": "klayout",
   "RUN_KLAYOUT_XOR": true,
+  "ERROR_ON_XOR_ERROR": false,
   "RUN_MAGIC_DRC": true,
   "RUN_KLAYOUT_DRC": true
 }

@@ -172,87 +172,39 @@ pad models and checks the GPIO-multiplexed JTAG/UART pad routing. These are RTL
 simulation checks, not physical-design signoff tests. `make -C asic
 sim-all` runs the full system Verilator test target.
 
-## 4. Run RTL checks and synthesis
+## 4. Run the RTL-to-GDS flow
 
-With the LibreLane Python environment active:
-
-```sh
-make -C asic lint
-make -C asic synth
-```
-
-`lint` runs the Chip flow's Verilator and RTL checker steps. `synth` runs
-those checks plus Yosys/Slang synthesis and synthesis consistency checks.
-These commands stop early and do not produce a routed layout.
-
-## 5. Run the complete RTL-to-GDS flow
+With the LibreLane Python environment active, run the whole flow:
 
 ```sh
-make -C asic rtl2gds
+make -C asic rtl2gds RUN_TAG=bringup
 ```
 
-For incremental bring-up, use the named stage targets. Each target runs the
-flow through its checkpoint and keeps all generated databases, netlists,
-reports, and logs in `runs/<RUN_TAG>/`:
+or run one physical-design stage at a time. Each stage starts from the result of
+the previous stage with the same `RUN_TAG`:
 
 ```sh
-make -C asic rtl_lint       RUN_TAG=auriga-bringup
-make -C asic synthesis      RUN_TAG=auriga-bringup
-make -C asic pre_pnr        RUN_TAG=auriga-bringup
-make -C asic padring        RUN_TAG=auriga-bringup
-make -C asic macro_place    RUN_TAG=auriga-bringup
-make -C asic pdn            RUN_TAG=auriga-bringup
-make -C asic placement      RUN_TAG=auriga-bringup
-make -C asic cts            RUN_TAG=auriga-bringup
-make -C asic global_route   RUN_TAG=auriga-bringup
-make -C asic detailed_route RUN_TAG=auriga-bringup
-make -C asic post_route_timing RUN_TAG=auriga-bringup
+make -C asic lint      RUN_TAG=learn
+make -C asic synthesis RUN_TAG=learn
+make -C asic pre_pnr   RUN_TAG=learn
+# floorplan padring macro_place pdn placement cts global_route
+# detailed_route timing streamout finishing drc lvs signoff_checks
 ```
 
-`route` is an alias for `detailed_route`; `timing` is an alias for
-`post_route_timing`. `signoff` is equivalent to `rtl2gds` and runs the full
-LibreLane flow, including extraction, antenna checks, timing, DRC/LVS, XOR,
-and Magic/KLayout GDS stream-out when the selected flow version enables them.
-The flow stops at the first failing gate; a generated intermediate DEF or GDS
-must not be treated as signoff.
+| Command | Effect |
+|---|---|
+| `make stages` | list the stages and their LibreLane steps |
+| `make upto STAGE=<stage>` | run lint up to a stage (`make synth` = up to synthesis) |
+| `make <stage> STATE=<state_out.json>` | start one stage from any saved state |
+| `make resume FROM_STEP=<id> TO_STEP=<id>` | run a range of LibreLane steps |
+| `make status [RUN_TAG=<tag>]` | stage table: status, run time, key results |
+| `make report [RUN_TAG=<tag>]` | full report, saved to `runs/<tag>/report/summary.md` |
 
-The first stage target starts a run; subsequent stage targets with the same
-`RUN_TAG` continue from the latest completed step and stop at their named
-checkpoint. Keep that tag while advancing through the flow. To resume at an
-explicit LibreLane step range, use:
-
-```sh
-make -C asic resume \
-  RUN_TAG=auriga-bringup \
-  FROM_STEP=OpenROAD.CTS \
-  TO_STEP=OpenROAD.GlobalRouting
-```
-
-`make -C asic stage TO_STEP=<step-id>` exposes any other
-LibreLane checkpoint. Keep the run directory to preserve the state required
-for resuming.
-
-The flow runs the configured SKY130A/HD library and executes the Chip
-sequence, including:
-
-1. Verilator lint and RTL timing-construct checks.
-2. Slang-based SystemVerilog elaboration, Yosys synthesis, and unmapped-cell
-   and synthesis checks.
-3. SDC and SRAM macro checks, then pre-placement static timing analysis.
-4. Floorplanning, SKY130 I/O pad-ring placement, tap/endcap insertion,
-   power-grid generation, and global/detailed placement.
-5. Clock-tree synthesis, global routing, antenna checks/repair, and detailed
-   routing.
-6. Fill insertion, parasitic extraction, post-route timing, and IR-drop
-   reporting.
-7. KLayout and Magic GDS stream-out, DRC, XOR, LVS, and timing/electrical
-   signoff checks.
-
-To select a run tag and limit parallel work:
-
-```sh
-make -C asic run RUN_TAG=auriga-sky130-bringup JOBS=4
-```
+A stage target refuses to run if an earlier stage is missing or out of date.
+Every flow command saves its console output to `runs/<tag>/logs/`, records the
+commits, PDK and overrides in `runs/<tag>/manifest.json`, and prints the report,
+also when the flow fails. The [step-by-step guide](doc/RTL2GDS_GUIDE.md)
+explains each stage, its theory, what to inspect and when it passes.
 
 The design uses four 256 x 32 Sky130 SRAM macros for each of the 1024-word
 main RAM and TCM. The ROM stays as initialized RTL logic so a firmware image
