@@ -37,6 +37,8 @@
     "dir::../auriga/hw/peripherals/uart/rtl/uart_tlul.sv",
     "dir::../auriga/hw/peripherals/spi/rtl/spi.sv",
     "dir::../auriga/hw/peripherals/subsystem/rtl/auriga_peripheral_subsystem.sv",
+    "dir::../auriga/hw/system/rtl/auriga_tlul_isolate.sv",
+    "dir::../auriga/hw/system/rtl/auriga_clock_ctrl.sv",
     "dir::../auriga/hw/system/rtl/auriga_reset_ctrl.sv",
     "dir::../auriga/hw/system/rtl/auriga_syscon.sv",
     "dir::../auriga/hw/system/rtl/auriga_link_monitor.sv",
@@ -51,6 +53,7 @@
     "dir::../auriga/hw/auriga/rtl/auriga_io_mux.sv",
     "dir::../auriga/hw/auriga/rtl/auriga_chip.sv",
     "dir::rtl/auriga_ram_array_sky130.sv",
+    "dir::rtl/auriga_clock_gate_sky130.sv",
     "dir::rtl/auriga_asic_wrapper.sv"
   ],
   "CLOCK_PORT": "clk_pad_io",

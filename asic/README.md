@@ -7,7 +7,7 @@ wrapper is the ASIC top: it holds the Sky130 pad cells around the
 technology-independent [`auriga_chip`](../auriga/hw/auriga/rtl/auriga_chip.sv), which
 lives with the design in the pinned `auriga/` checkout (`hw/auriga/`). Initialize it
 with `python3 scripts/sync_design.py` from the repository root. Nothing under `hw/` mentions a technology;
-the two technology-specific RTL files are in [`rtl/`](rtl/) here. The
+the three technology-specific RTL files are in [`rtl/`](rtl/) here. The
 configuration is a physical-design bring-up baseline, not a verified timing
 target or implementation signoff.
 
@@ -15,8 +15,9 @@ target or implementation signoff.
 |---|---|
 | [`rtl/auriga_asic_wrapper.sv`](rtl/auriga_asic_wrapper.sv) | Pad ring: Sky130 EF I/O pad cells, six supply pads, behavioral pad models without `AURIGA_USE_SKY130_IO` |
 | [`rtl/auriga_ram_array_sky130.sv`](rtl/auriga_ram_array_sky130.sv) | `auriga_ram_array` built from four 256 x 32 SRAM macros; replaces the behavioral file of the same module name |
+| [`rtl/auriga_clock_gate_sky130.sv`](rtl/auriga_clock_gate_sky130.sv) | `auriga_clock_gate` as the library clock-gating cell `sdlclkp` (seven, one per clock domain); replaces the behavioral file of the same module name |
 
-[`auriga_asic.f`](auriga_asic.f) lists the design filelists plus those two files and
+[`auriga_asic.f`](auriga_asic.f) lists the design filelists plus those three files and
 is the source of truth for `VERILOG_FILES` in `config.json`
 (`make sync-filelist` updates it, `make check-config` fails if they differ).
 
@@ -74,7 +75,7 @@ is defined declaratively in LibreLane's `Chip` flow:
 asic/
 ├── constraints/                 SDC and I/O ordering
 ├── macros/                      SRAM and Sky130 I/O macro models
-├── rtl/                         pad-ring wrapper and Sky130 RAM array (technology RTL)
+├── rtl/                         pad-ring wrapper, Sky130 RAM array and clock gate (technology RTL)
 ├── tb/                          ASIC-top smoke testbench
 ├── scripts/
 │   ├── preflight/                RTL/config/constraint checks
@@ -266,9 +267,10 @@ tool/PDK versions with any reported PPA.
   The asynchronous clock grouping is not a CDC verification result.
 - `clk_i` and active-low asynchronous `arst_ni` are external integration pins.
   Reset deassertion is synchronized to `clk_i` in the reset controller; the RTL does not
-  generate an internal oscillator, PLL, DLL, or gated clock. See the
-  [system controller and reset specification](../auriga/hw/system/doc/README.md) for reset sequencing
-  and the current clock-enable limitations.
+  generate an internal oscillator, PLL or DLL. Each clock domain is gated from `clk_i` by an
+  `sdlclkp` cell; clock-tree balance across the gates has not been checked, as CTS has not
+  been run on this design. See the
+  [clock and reset specification](../auriga/doc/soc_clock_reset_and_power_management_specification.md).
 - `CLOCK_PERIOD=25` ns and the fixed initial floorplan are bring-up values only. The
   input/output delay values and JTAG rate in the SDC are also placeholders.
   Do not cite timing or area from this configuration as a product guarantee.
@@ -302,8 +304,7 @@ tool/PDK versions with any reported PPA.
 - Validate the production ROM image, SRAM behavior, macro power integrity,
   placement, routing, DRC, and LVS before any implementation release.
 - Interrupts reach the core through the interrupt controller, the timer
-  interrupt directly and a software interrupt from the system controller. The
-  peripheral clock-enable is a control output, not a generated or gated clock.
+  interrupt directly and a software interrupt from the system controller.
 - The file arrangement (pad ring outside `hw/`, RAM macros behind
   `auriga_ram_array`, filelist-driven source list) is covered by
   `make check-config`, the ASIC-top simulation and a Verilator lint with the macro

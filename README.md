@@ -54,9 +54,9 @@ auriga-impl-asic/
 ├── scripts/
 │   └── sync_design.py clones and checks the pinned design commit
 ├── asic/              LibreLane RTL-to-GDS and SKY130A bring-up
-│   ├── rtl/           pad-ring wrapper and the Sky130 RAM array (the only technology RTL)
+│   ├── rtl/           pad-ring wrapper, Sky130 RAM array and clock gate (the only technology RTL)
 │   ├── tb/            ASIC-top smoke testbench
-│   └── auriga_asic.f  filelist: design (from auriga/) + the two files above
+│   └── auriga_asic.f  filelist: design (from auriga/) + the three files above
 └── rtl_quality/       Verible lint and Slang elaboration/synthesis checks
 ```
 
@@ -68,7 +68,7 @@ repository adds:
 
 | Flow | What it adds to the design | Filelist |
 |---|---|---|
-| ASIC | Pad-ring wrapper `auriga_asic_wrapper` around `auriga_chip`, and a Sky130 `auriga_ram_array` replacing the behavioral one | [`asic/auriga_asic.f`](asic/auriga_asic.f) |
+| ASIC | Pad-ring wrapper `auriga_asic_wrapper` around `auriga_chip`, and Sky130 `auriga_ram_array` and `auriga_clock_gate` replacing the behavioral ones | [`asic/auriga_asic.f`](asic/auriga_asic.f) |
 
 ## Commands
 
